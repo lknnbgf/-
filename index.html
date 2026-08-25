@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111111">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="QQ空间归档">
+<title>QQ空间归档 · iPhone版</title><link rel="manifest" href="manifest.webmanifest">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f5f7;color:#111;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC",sans-serif}
+button,input{font:inherit}button{border:0}.app{max-width:700px;margin:auto;min-height:100vh;padding-bottom:90px}
+header{padding:calc(18px + env(safe-area-inset-top)) 20px 18px;background:#111;color:white;position:sticky;top:0;z-index:5}
+h1{font-size:25px;margin:0 0 5px}.sub{opacity:.7;font-size:13px}
+main{padding:16px}.card{background:white;border-radius:20px;padding:18px;margin-bottom:14px;box-shadow:0 2px 12px #0000000b}
+.login{display:flex;gap:14px;align-items:center}.qr{width:78px;height:78px;border-radius:12px;background:repeating-conic-gradient(#111 0 25%,#fff 0 50%) 50%/12px 12px;border:6px solid white;box-shadow:0 0 0 1px #ddd}
+h2{font-size:18px;margin:0 0 12px}.muted{color:#777;font-size:13px}.btn{width:100%;padding:14px 16px;border-radius:14px;background:#111;color:#fff;font-weight:700;margin-top:12px}.btn.secondary{background:#eee;color:#111}.btn:disabled{opacity:.45}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#f7f7f8;border-radius:15px;padding:15px}.num{font-size:24px;font-weight:800}.label{font-size:12px;color:#777;margin-top:3px}
+.progress{height:10px;background:#eee;border-radius:99px;overflow:hidden}.bar{height:100%;width:0;background:#111;transition:width .35s}.row{display:flex;justify-content:space-between;align-items:center;gap:12px}.status{font-size:14px;margin:10px 0 8px}
+.search{width:100%;padding:12px 14px;border:1px solid #ddd;border-radius:12px;background:#fafafa;outline:0}
+.timeline{border-left:2px solid #eee;margin-left:8px;padding-left:16px}.post{position:relative;padding:0 0 18px}.dot{position:absolute;left:-23px;top:5px;width:10px;height:10px;border-radius:50%;background:#111}.postdate{font-size:12px;color:#888}.posttext{margin-top:5px;line-height:1.55}.media{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:9px}.media div{aspect-ratio:1;background:#eee;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#999;font-size:12px}
+nav{position:fixed;left:0;right:0;bottom:0;background:#ffffffee;backdrop-filter:blur(18px);border-top:1px solid #ddd;padding:8px max(10px,env(safe-area-inset-left)) calc(8px + env(safe-area-inset-bottom));display:flex;justify-content:center;z-index:10}
+.navin{max-width:700px;width:100%;display:flex;justify-content:space-around}.navbtn{background:none;color:#777;font-size:11px;padding:5px 10px}.navbtn.active{color:#111;font-weight:800}.navicon{font-size:20px;display:block;margin-bottom:2px}
+.hide{display:none!important}.danger{color:#c00}.tiny{font-size:11px;color:#999;line-height:1.5}
+</style>
+</head>
+<body>
+<div class="app">
+<header><h1>QQ空间归档</h1><div class="sub">iPhone Safari 专用 · 第一版</div></header>
+
+<main>
+<section id="home">
+  <div class="card">
+    <div class="login">
+      <div class="qr"></div>
+      <div><b id="loginTitle">尚未连接QQ</b><div class="muted" id="loginText">正式版将在这里显示QQ扫码登录</div></div>
+    </div>
+    <button class="btn" id="loginBtn">模拟连接（测试界面）</button>
+    <div class="tiny" style="margin-top:10px">当前版本只是手机端界面原型，不会向任何地方提交QQ账号或密码。</div>
+  </div>
+
+  <div class="card">
+    <h2>归档数据</h2>
+    <div class="grid">
+      <div class="stat"><div class="num" id="sPosts">0</div><div class="label">动态</div></div>
+      <div class="stat"><div class="num" id="sPhotos">0</div><div class="label">照片</div></div>
+      <div class="stat"><div class="num" id="sVideos">0</div><div class="label">视频</div></div>
+      <div class="stat"><div class="num" id="sComments">0</div><div class="label">评论</div></div>
+    </div>
+    <button class="btn" id="startBtn" disabled>开始归档</button>
+  </div>
+
+  <div class="card hide" id="progressCard">
+    <div class="row"><h2 style="margin:0">归档进度</h2><b id="pct">0%</b></div>
+    <div class="status" id="status">准备中…</div>
+    <div class="progress"><div class="bar" id="bar"></div></div>
+    <div class="tiny" style="margin-top:9px" id="detail">等待任务</div>
+    <button class="btn secondary" id="pauseBtn">暂停</button>
+  </div>
+</section>
+
+<section id="posts" class="hide">
+  <div class="card"><h2>历史动态</h2><input class="search" id="search" placeholder="搜索动态内容或年份…"></div>
+  <div class="card"><div class="timeline" id="timeline"></div></div>
+</section>
+
+<section id="photos" class="hide">
+  <div class="card"><h2>照片</h2><div class="media" id="photoGrid"></div></div>
+</section>
+
+<section id="settings" class="hide">
+  <div class="card"><h2>服务器</h2>
+    <p class="muted">正式版这里填写你自己的归档服务器地址。</p>
+    <input class="search" id="server" placeholder="https://your-server.example">
+    <button class="btn" id="saveServer">保存服务器</button>
+  </div>
+  <div class="card"><h2>安全</h2><p class="tiny">正式版设计为二维码登录；前端不保存QQ密码。归档数据建议存放在你自己控制的服务器或设备上。</p></div>
+  <div class="card"><h2>当前版本</h2><p class="muted">QzoneArchive Mobile v0.1 · iPhone Safari UI Prototype</p></div>
+</section>
+</main>
+
+<nav><div class="navin">
+<button class="navbtn active" data-page="home"><span class="navicon">⌂</span>首页</button>
+<button class="navbtn" data-page="posts"><span class="navicon">☷</span>动态</button>
+<button class="navbtn" data-page="photos"><span class="navicon">▧</span>相册</button>
+<button class="navbtn" data-page="settings"><span class="navicon">⚙</span>设置</button>
+</div></nav>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+let connected=false, paused=false, timer=null;
+const demoPosts=[
+ ["2020-01-01","新的一年，希望一切顺利。"],
+ ["2019-08-18","今天拍了一些照片，留个纪念。"],
+ ["2018-05-12","天气不错，出去走走。"],
+ ["2017-12-31","时间过得真快，又是一年。"],
+ ["2016-03-20","记录一下今天发生的事情。"]
+];
+function renderPosts(filter=""){
+ const el=$("timeline"); el.innerHTML="";
+ demoPosts.filter(x=>(x[0]+" "+x[1]).includes(filter)).forEach(x=>{
+  el.innerHTML+=`<div class="post"><span class="dot"></span><div class="postdate">${x[0]}</div><div class="posttext">${x[1]}</div><div class="media"><div>图片</div><div>图片</div><div>图片</div></div></div>`;
+ });
+}
+function renderPhotos(){
+ $("photoGrid").innerHTML=Array.from({length:18},(_,i)=>`<div>照片 ${i+1}</div>`).join("");
+}
+function show(page){
+ ["home","posts","photos","settings"].forEach(x=>$(x).classList.toggle("hide",x!==page));
+ document.querySelectorAll(".navbtn").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
+ if(page==="posts")renderPosts($("search").value);
+ if(page==="photos")renderPhotos();
+}
+document.querySelectorAll(".navbtn").forEach(b=>b.onclick=()=>show(b.dataset.page));
+$("loginBtn").onclick=()=>{
+ connected=true;$("loginTitle").textContent="测试账号已连接";$("loginText").textContent="正式版这里接入QQ扫码登录";
+ $("loginBtn").textContent="已连接";$("loginBtn").disabled=true;$("startBtn").disabled=false;
+ ["sPosts","sPhotos","sVideos","sComments"].forEach((id,i)=>$(id).textContent=[1268,4382,126,2819][i].toLocaleString());
+};
+$("startBtn").onclick=()=>{
+ if(timer)return;$("progressCard").classList.remove("hide");paused=false;$("pauseBtn").textContent="暂停";
+ let p=0;$("status").textContent="正在模拟归档…";
+ timer=setInterval(()=>{
+   if(paused)return;
+   p+=Math.floor(Math.random()*8)+3;if(p>100)p=100;
+   $("pct").textContent=p+"%";$("bar").style.width=p+"%";
+   $("detail").textContent=`正在处理：${Math.floor(p*12.68)}/1268 条动态`;
+   if(p>=100){clearInterval(timer);timer=null;$("status").textContent="归档完成";$("detail").textContent="测试数据已加载，可进入“动态”和“相册”查看界面。";}
+ },500);
+};
+$("pauseBtn").onclick=()=>{paused=!paused;$("pauseBtn").textContent=paused?"继续":"暂停"};
+$("search").oninput=e=>renderPosts(e.target.value);
+$("saveServer").onclick=()=>{localStorage.server=$("server").value;alert("已保存（仅保存在本机浏览器）")};
+if(localStorage.server)$("server").value=localStorage.server;
+if("serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js").catch(()=>{});}
+</script>
+</body>
+</html>
